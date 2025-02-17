@@ -1,4 +1,5 @@
 import TvDetails from '@app/components/TvDetails';
+import { getAuthHeaders } from '@app/utils/serverSidePropsHelpers';
 import { getHostAndPort } from '@app/utils/urlHelper';
 import type { TvDetails as TvDetailsType } from '@server/models/Tv';
 import axios from 'axios';
@@ -18,9 +19,7 @@ export const getServerSideProps: GetServerSideProps<TvPageProps> = async (
   const response = await axios.get<TvDetailsType>(
     `http://${getHostAndPort()}/api/v1/tv/${ctx.query.tvId}`,
     {
-      headers: ctx.req?.headers?.cookie
-        ? { cookie: ctx.req.headers.cookie }
-        : undefined,
+      headers: getAuthHeaders(ctx),
     }
   );
 

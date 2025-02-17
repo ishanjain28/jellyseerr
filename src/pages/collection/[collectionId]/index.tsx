@@ -1,4 +1,5 @@
 import CollectionDetails from '@app/components/CollectionDetails';
+import { getAuthHeaders } from '@app/utils/serverSidePropsHelpers';
 import { getHostAndPort } from '@app/utils/urlHelper';
 import type { Collection } from '@server/models/Collection';
 import axios from 'axios';
@@ -18,9 +19,7 @@ export const getServerSideProps: GetServerSideProps<
   const response = await axios.get<Collection>(
     `http://${getHostAndPort()}/api/v1/collection/${ctx.query.collectionId}`,
     {
-      headers: ctx.req?.headers?.cookie
-        ? { cookie: ctx.req.headers.cookie }
-        : undefined,
+      headers: getAuthHeaders(ctx),
     }
   );
 
