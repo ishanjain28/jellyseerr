@@ -8,29 +8,13 @@ import type {
 } from '@server/lib/permissions';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
-import * as net from 'net';
+import { isTrustedProxy } from '@server/middleware/forwardauth';
 
 export const checkUser: Middleware = async (req, _res, next) => {
   const settings = getSettings();
   let user: User | undefined | null;
 
   const userRepository = getRepository(User);
-  let trustedProxy = false;
-
-  // Check if the remoteSocketAddress we received the request
-  // from is trusted!
-  const socketAddress = req.socket.remoteAddress || '';
-  const ipv4NormalizedSocketAddress = socketAddress.replace(/^::ffff:/, '');
-
-  if (net.isIPv4(ipv4NormalizedSocketAddress)) {
-    trustedProxy =
-      ipv4NormalizedSocketAddress === '127.0.0.1' ||
-      settings.network.trustedProxies.v4.includes(ipv4NormalizedSocketAddress);
-  } else if (net.isIPv6(socketAddress)) {
-    trustedProxy =
-      socketAddress === '::1' ||
-      settings.network.trustedProxies.v6.includes(socketAddress);
-  }
 
   if (req.header('X-API-Key') === settings.main.apiKey) {
     let userId = 1; // Work on original administrator account
@@ -48,7 +32,7 @@ export const checkUser: Middleware = async (req, _res, next) => {
   } else if (
     settings.network.trustProxy &&
     settings.network.forwardAuth.enabled &&
-    trustedProxy
+    isTrustedProxy(req)
   ) {
     let { userHeader, emailHeader } = settings.network.forwardAuth;
     userHeader = userHeader.toLowerCase();
